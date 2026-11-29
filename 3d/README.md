@@ -72,13 +72,14 @@ python3 3d/preview.py       # out/preview.png を描く
 
 ## ペットゲートの継ぎ目キャップ
 
-`python3 3d/make_gate_clips.py`。ゲートの厚み 16mm を包む U 字の溝（深さ20mm、壁・底 2.4mm）。入口の少し奥に片側0.25mmのつめ（きつめ）。
+`python3 3d/make_gate_clips.py`。ゲートの横木（ゲージで測って 11mm）を包む U 字の溝（深さ20mm、壁・底 2.4mm、入口は面取り）。きつさは溝の幅で合わせる。
 上は溝を下にしてかぶせ、下は同じ部品を溝を上にして床に置き、その中にゲートを立てる。
 
 | ファイル | 中身 |
 |---|---|
-| `gate_clip_straight.3mf` | まっすぐの継ぎ目用 100mm × 4個（2か所 × 上下） |
+| `gate_clip_straight.3mf` | まっすぐの継ぎ目用 100mm × 4個（2か所 × 上下）。いまは溝 11mm |
 | `gate_clip_corner.3mf` | L字の角用（各腕65mm）× 2個（上下。対角線で対称なので同じ形） |
-| `gate_clip_fittest.3mf` | はめ具合テスト（15mm、端の切り欠き1/2/3本 = つめ0.15/0.25/0.35mm） |
+| `gate_clip_fittest.3mf` | はめ具合テスト（長さ20mm、溝の幅 10 / 10.5 / 11 / 11.5 / 12 / 13mm、側面に数字）。合った幅を make_gate_clips.py の GATE にして本番を作り直す |
+| `gate_gauge.3mf` | 横木の幅を測るゲージ（溝 16〜25mm） |
 
 黒（フィラメント2）、0.2mm Standard、溝を上にしたまま、サポートなし。
