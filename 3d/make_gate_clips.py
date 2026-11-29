@@ -24,7 +24,7 @@ from make_bailey import extrude  # noqa: E402
 from make_pencase import write_3mf  # noqa: E402
 
 OUT = os.path.join(HERE, "out")
-GATE = 11.0          # 溝の幅（ゲートの横木の厚み。テスト片で決めた値にする）
+GATE = 11.5          # 溝の幅（テスト片で決めた値: 11.5mm がきつめにちょうどいい）
 WALL = 2.4           # 溝の側の壁
 BASE = 2.4           # 溝の底（上用なら天井、下用なら床に当たる面）
 DEPTH = 20.0         # 溝の深さ
