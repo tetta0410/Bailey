@@ -45,8 +45,9 @@ PIPE_D = 40.0         # 実測のパイプの直径
 G_HALF = 21.7         # 脚の内側の面（y = ±G_HALF）。φ43mm まで入り、φ40mm なら左右 1.7mm の余裕
 APEX = 95.0           # 山形の天井のてっぺん（内側）の高さ
 GATE_W = 40.0
-BUMP_H = 12.0         # つっかえの高さ
+BUMP_H = 12.0         # つっかえ（腕）の高さ
 BUMP_GAP = 1.0        # つっかえの先と金網（パイプの中心の面）のすき間
+PAD_W, PAD_H, PAD_T = 74.0, 24.0, 4.0   # つっかえの先の当て板。ひし形の金網の目（約5cm）にはまり込まない大きさ
 
 # ---- 金網用
 MESH_GAP = 12.0       # 脚と脚のすき間
@@ -96,8 +97,10 @@ def gate_holder():
     frame = frame.union(box(g, 0, g + NEAR_T, APEX - g))                     # 手前の脚は少し厚く
     frame = frame.union(box(BUMP_GAP, 0, g, BUMP_H))                         # つっかえ（金網に当たる）
     saddle = extrude_yz(frame, GATE_W)
+    pad = trimesh.creation.box(extents=[PAD_W, PAD_T, PAD_H], transform=trimesh.transformations.translation_matrix(
+        [0, BUMP_GAP + PAD_T / 2, PAD_H / 2]))
     solid, hollow, cy = cup(g + NEAR_T, GATE_W)
-    m = trimesh.boolean.difference([trimesh.boolean.union([saddle, solid]), hollow])
+    m = trimesh.boolean.difference([trimesh.boolean.union([saddle, pad, solid]), hollow])
     return m, cy
 
 
