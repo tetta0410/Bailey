@@ -6,10 +6,10 @@
   - またいでいるので、犬がぶつかっても上に持ち上げない限り外れない
 
 2種類:
-  gate … 門扉の上の太いパイプ用。内側の天井が 45° の山形なので、φ42.7〜48.6mm のパイプなら同じ部品でのる。
+  gate … 門扉の上の太いパイプ（実測 φ40mm）用。内側の天井が 45° の山形で、パイプが真ん中に収まる（φ38〜43mm まで入る）。
           金網はパイプの真下にあるので、手前の脚の下に「つっかえ」を付けて、金網に当てて背板がまっすぐ立つようにする。
-  mesh … 緑の金網フェンスの細い横の針金用。脚と脚のすき間 12mm で金網をはさむ（針金2本の重なりまで入る）。
-          横幅 24mm なので、縦の針金と針金のあいだ（24mm より広い所）に掛ける。
+  mesh … 折り目（V字）の付いた金網パネル用。いちばん上の横の針金にかぶせる（上の平らな所なので折り目に当たらない）。
+          脚と脚のすき間 12mm で金網をはさむ（横と縦の針金の重なりまで入る）。横幅 40mm で、縦の針金のあいだに掛ける。
 
 印刷: 立てたまま（カップの底が下）、0.2mm Standard、サポートなし、白（フィラメント1）。
 出力: 3d/out/bottle_holder_gate.3mf / bottle_holder_mesh.3mf
@@ -41,8 +41,8 @@ NEAR_T = 6.0          # 手前の脚（背板）の厚み
 LEG_T = 5.0           # 奥の脚・天井の厚み
 
 # ---- 門扉のパイプ用
-PIPE_MAX = 48.6       # 入る一番太いパイプ
-G_HALF = PIPE_MAX / 2 + 0.7     # 脚の内側の面（y = ±G_HALF）
+PIPE_D = 40.0         # 実測のパイプの直径
+G_HALF = 21.7         # 脚の内側の面（y = ±G_HALF）。φ43mm まで入り、φ40mm なら左右 1.7mm の余裕
 APEX = 95.0           # 山形の天井のてっぺん（内側）の高さ
 GATE_W = 40.0
 BUMP_H = 12.0         # つっかえの高さ
@@ -51,7 +51,7 @@ BUMP_GAP = 1.0        # つっかえの先と金網（パイプの中心の面�
 # ---- 金網用
 MESH_GAP = 12.0       # 脚と脚のすき間
 CEIL = 80.0           # 天井（内側）の高さ = 針金がのる高さ
-MESH_W = 24.0
+MESH_W = 40.0
 
 
 def extrude_yz(poly, w):
@@ -127,7 +127,7 @@ def main():
     for name, m in (("gate", gate), ("mesh", mesh)):
         print(f"{name}: {m.extents.round(1)} mm watertight={m.is_watertight} vol={m.volume / 1000:.1f}cm3 "
               f"(~{m.volume / 1000 * 1.24 * 0.45:.0f}g at ~45% fill)")
-    for d in (42.7, 48.6):
+    for d in (PIPE_D, 42.7):
         zc = pipe_center_z(d)
         print(f"pipe {d}: center z={zc:.1f}, bottom z={zc - d / 2:.1f} (bump top {BUMP_H}), lever {zc - BUMP_H / 2:.1f}mm")
     return gate, mesh
