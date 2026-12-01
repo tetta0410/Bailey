@@ -1,14 +1,13 @@
 """「Monster bitte nicht füttern」看板 — 「恐竜にえさをやらないで」サインのボーダーコリー版。Bambu Lab A1 mini。
 
-絵はベイリー本人の横顔のシルエット（photos/bailey_dandelion.jpg: 口を開けて舌を出している写真）。
-写真から犬の形だけを切り抜き（頭のタンポポは犬ではないので形に入れない）、輪郭をなめらかにしたもの。
-禁止マークの斜線（左上→右下）が顔にかからないよう、左右反転して右向きにしている。
+絵はベイリーのイラスト（illust/bailey_tongue_illust.png、正面・舌ぺろ）の影（シルエット）。
+イラストは背景が透明なので、その輪郭をそのまま使い、毛先のギザギザだけ少しなめらかにする。丸の内側で切る。
 
 大きさ 150×178mm（A1 mini に収まる縦長）。上下のまん中にネジ穴（φ4.2）。
-色は高さで分けているので、色替えは2回だけ:
+白い下地が一番低く、黒と赤が浮き出ている。色は高さで分けているので、色替えは2回だけ:
   白 … 板（0〜3.2mm）
-  黒 … シルエット・文字・赤い部分の土台（3.2〜3.8mm）
-  赤 … ふち・丸・斜線（3.8〜4.6mm）
+  黒 … 影・文字・赤い部分の土台（3.2〜4.2mm、白より 1.0mm 高い）
+  赤 … ふち・丸・斜線（4.2〜5.0mm、白より 1.8mm 高い）
 フィラメント: 1=白, 2=黒, 3=赤。絵の面を上にして、サポートなし。板がプレートいっぱいなのでプライムタワーはオフ。
 
 出力: 3d/out/monster_sign.3mf / preview_monster_sign.png
@@ -31,11 +30,11 @@ from make_bailey import BOLD, extrude  # noqa: E402
 from make_pencase import write_3mf  # noqa: E402
 
 OUT = os.path.join(HERE, "out")
-SIL = os.path.join(HERE, "photos", "bailey_dandelion_silhouette.png")   # 写真の半分の大きさの白黒マスク
+ILLUST = os.path.join(HERE, "illust", "bailey_tongue_illust.png")   # 背景が透明なイラスト
 WHITE_FIL, BLACK_FIL, RED_FIL = 1, 2, 3
 
 W, H, CORNER = 150.0, 178.0, 8.0
-T_BASE, T_BLACK, T_RED = 3.2, 0.6, 0.8
+T_BASE, T_BLACK, T_RED = 3.2, 1.0, 0.8
 BORDER = 6.5                    # 赤いふちの幅
 CY = H / 2 - 15.5 - 50.0        # 丸の中心（丸の上の端が板の上から 15.5mm）
 R_OUT, RING = 50.0, 7.5         # 丸の外の半径と太さ
@@ -49,31 +48,34 @@ FONT_SIZE = 15.0
 LINE_PITCH = 15.0
 TEXT_TOP = CY - R_OUT - 3.0     # 文字の1行目の上
 
-# シルエットの置き方（マスクの画素 → mm）
-SIL_SCALE = 0.085               # mm / 画素（耳の先が丸の内側に収まる大きさ）
-NOSE_X, NOSE_Y = 39.0, 1.0      # 鼻先の位置（丸の中心から）。顔が右上に来て、斜線は首〜胸を通る
+# 影の置き方（イラストの画素 → mm）
+SIL_SCALE = 0.09                # mm / 画素
+EAR_TOP = 12.0                  # 耳の先の高さ（丸の中心から）。下から顔をのぞかせる形にすると、両耳とも斜線にかからない
+DOG_DX = 0.0                    # 左右はまん中
 
 
-def load_silhouette():
-    m = cv2.imread(SIL, 0)
-    # タンポポを除いたときに左耳の付け根にできたカギ形のくぼみを、耳のふちから頭へまっすぐつなぐ
-    ys, xs = np.mgrid[0:m.shape[0], 0:m.shape[1]]
-    line_x = 408 + (ys - 190) * (20 / 32)
-    fill = (ys >= 190) & (ys <= 224) & (xs >= 385) & (xs < line_x)
-    m[fill] = 255
-    return m
+def silhouette_mask():
+    """イラストの透明でない所 = 犬の形。毛先のギザギザを少しなめらかにする。"""
+    a = cv2.imread(ILLUST, cv2.IMREAD_UNCHANGED)[..., 3]
+    m = (a > 128).astype(np.uint8) * 255
+    b = (cv2.GaussianBlur(m.astype(float) / 255, (0, 0), 5) > 0.5).astype(np.uint8) * 255
+    b = cv2.morphologyEx(b, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(b)
+    b = np.where(lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA]), 255, 0).astype(np.uint8)
+    ff = b.copy()
+    cv2.floodFill(ff, None, (0, 0), 128)
+    b[ff == 0] = 255                                           # 中の穴を埋める
+    return b
 
 
 def silhouette_poly():
-    """ベイリーのシルエット（mm、左右反転して右向き、丸の中心が原点）。"""
-    m = load_silhouette()
+    """ベイリーの影（mm、耳の先を EAR_TOP に、左右は DOG_DX だけ右へ）。丸の下の端で切れる。"""
+    m = silhouette_mask()
     cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     c = max(cs, key=cv2.contourArea)[:, 0, :].astype(float)
-    g = Polygon(np.column_stack([-c[:, 0], -c[:, 1]]) * SIL_SCALE).buffer(0)   # 左右反転・上を +y に
-    g = g.simplify(0.05)
-    coords = np.array(g.exterior.coords)
-    nose = coords[np.argmax(coords[:, 0])]                  # いちばん右の点 = 鼻先
-    return affinity.translate(g, NOSE_X - nose[0], CY + NOSE_Y - nose[1])
+    g = Polygon(np.column_stack([c[:, 0], -c[:, 1]]) * SIL_SCALE).buffer(0).simplify(0.05)   # 上を +y に
+    x0, y0, x1, y1 = g.bounds
+    return affinity.translate(g, DOG_DX - (x0 + x1) / 2, CY + EAR_TOP - y1)
 
 
 def text_line(s, size):

@@ -104,7 +104,8 @@ python3 3d/preview.py       # out/preview.png を描く
 
 ## 「Monster bitte nicht füttern」看板
 
-`python3 3d/make_monster_sign.py` → `out/monster_sign.3mf`（`preview_monster_sign.png`）。「恐竜にえさをやらないで」サインのボーダーコリー版。150×178×4.6mm、上下のまん中にネジ穴φ4.2。
-絵はベイリー本人の横顔シルエット（`photos/bailey_dandelion.jpg` から `python3 3d/bailey_silhouette.py` で切り抜き。頭のタンポポは形に入れない）。斜線が顔にかからないよう左右反転して右向き。
-色は高さで分けて色替え2回だけ: 白の板（0〜3.2）→ 黒のシルエット・文字・赤の土台（〜3.8）→ 赤のふち・丸・斜線（〜4.6）。
+`python3 3d/make_monster_sign.py` → `out/monster_sign.3mf`（`preview_monster_sign.png` 正面 / `preview_monster_sign_3d.png` 正面＋斜め）。「恐竜にえさをやらないで」サインのボーダーコリー版。150×178×5.0mm、上下のまん中にネジ穴φ4.2。
+絵はイラスト `illust/bailey_tongue_illust.png`（正面・舌ぺろ）の影。イラストの透明でない所の輪郭をそのまま使い、毛先だけ少しなめらかに。丸の下から顔をのぞかせる置き方で、両耳が斜線にかからない。
+（前の版の横顔シルエットは `python3 3d/bailey_silhouette.py` → `photos/bailey_dandelion_silhouette.png`）
+白い下地が一番低く、黒と赤が浮き出る。色は高さで分けて色替え2回だけ: 白の板（0〜3.2）→ 黒の影・文字・赤の土台（〜4.2、白より1.0mm高い）→ 赤のふち・丸・斜線（〜5.0、白より1.8mm高い）。
 sign_white=1(白), art_black=2(黒), frame_red=3(赤)。0.2mm Standard、絵の面を上、サポートなし、プライムタワーはオフ（板がプレートいっぱい）。
