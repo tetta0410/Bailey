@@ -102,9 +102,9 @@ python3 3d/preview.py       # out/preview.png を描く
 
 白（フィラメント1）、0.2mm Standard、サポートなし（門扉用は立てたまま、金網用はプレートに並べたまま）。壁のループ3以上推奨。PLAは夏の直射日光で柔らかくなることがある。
 
-## 「Monster bitte nicht füttern」看板
+## 「It’s a dangerous monster.」看板
 
-`python3 3d/make_monster_sign.py` で4種類できる（見比べ: `out/preview_monster_sign_compare.png`、`out/preview_monster_sign_shadows.png`）。「恐竜にえさをやらないで」サインのボーダーコリー版。150×178×5.0mm、上下のまん中にネジ穴φ4.2。
+`python3 3d/make_monster_sign.py` で4種類できる（見比べ: `out/preview_monster_sign_compare.png`、`out/preview_monster_sign_shadows.png`）。「恐竜にえさをやらないで」サインのボーダーコリー版。文字は「It’s a / dangerous / monster.」の3行（`LINES` で変えられる）。150×178×5.0mm、上下のまん中にネジ穴φ4.2。
 
 | ファイル | 絵 |
 |---|---|

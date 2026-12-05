@@ -1,4 +1,4 @@
-"""「Monster bitte nicht füttern」看板 — 「恐竜にえさをやらないで」サインのボーダーコリー版。Bambu Lab A1 mini。
+"""「It’s a dangerous monster.」看板 — 「恐竜にえさをやらないで」サインのボーダーコリー版。Bambu Lab A1 mini。
 
 絵はベイリーのイラスト（illust/bailey_tongue_illust.png、正面・舌ぺろ）の影（シルエット）。
 イラストは背景が透明なので、その輪郭をそのまま使い、毛先のギザギザだけ少しなめらかにする。イラストを黒く塗りつぶし、左右まん中・耳の先を丸の上に合わせて大きく置く（体の下は丸で切れる）。
@@ -44,9 +44,9 @@ SLASH_W = 10.5
 HOLE_R, HOLE_Y = 2.1, H / 2 - 11.0
 INSET = 0.4                     # 赤の下の黒い土台を、赤より少し内側にする（横から黒が見えにくい）
 
-LINES = ["Monster", "bitte nicht", "füttern"]
+LINES = ["It’s a", "dangerous", "monster."]
 FONT_SIZE = 15.0
-LINE_PITCH = 15.0
+LINE_PITCH = 15.5              # dangerous の g の下と次の行がぶつからない間隔
 TEXT_TOP = CY - R_OUT - 3.0     # 文字の1行目の上
 
 # 影の置き方（イラストの画素 → mm）
