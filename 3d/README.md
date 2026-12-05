@@ -104,10 +104,12 @@ python3 3d/preview.py       # out/preview.png を描く
 
 ## 「Monster bitte nicht füttern」看板
 
-`python3 3d/make_monster_sign.py` で2種類できる（見比べ: `out/preview_monster_sign_compare.png`）。「恐竜にえさをやらないで」サインのボーダーコリー版。150×178×5.0mm、上下のまん中にネジ穴φ4.2。
+`python3 3d/make_monster_sign.py` で4種類できる（見比べ: `out/preview_monster_sign_compare.png`、`out/preview_monster_sign_shadows.png`）。「恐竜にえさをやらないで」サインのボーダーコリー版。150×178×5.0mm、上下のまん中にネジ穴φ4.2。
 
 | ファイル | 絵 |
 |---|---|
+| `monster_sign_highfive.3mf` | 影の絵 `illust/bailey_shadow_highfive.png`（Gemini で作った影・ハイタッチ、人の手も入る）。犬の頭と手が丸いっぱいになるよう拡大。腕が絵の右端で切れているので、そこは丸に入れない |
+| `monster_sign_sit.3mf` | 影の絵 `illust/bailey_shadow_sit.png`（Gemini で作った影・おすわりの横顔）。頭が丸の右上、斜線は首から胸 |
 | `monster_sign_profile.3mf` | （候補）横顔の影。写真 `photos/bailey_highfive.jpg`（右向き・両耳が立って前足を上げてハイタッチ）から切り抜き。人の手は入れない。頭が丸の右上、斜線は首の後ろを通り、上げた前足は丸の外へ |
 | `monster_sign.3mf` | **採用**。イラスト `illust/bailey_tongue_illust.png`（正面・舌ぺろ）を黒く塗りつぶした影。左右まん中で、耳の先を丸の上に合わせて大きく置く（体の下は丸で切れる） |
 

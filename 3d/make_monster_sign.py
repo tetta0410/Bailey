@@ -73,9 +73,45 @@ def silhouette_mask():
 PROFILE_CENTER = (201.6, 529.2)
 PROFILE_R_PX = 378.0
 
+# 白地に黒の影の絵（Gemini で作ってもらったもの。スマホの画面から絵の部分だけ切り出した）。
+# (ファイル, 丸の中心にする画素, 丸の内側の半径にする画素数)。犬が丸の中で大きく見えるよう拡大して置く。
+#   shadow_highfive … ハイタッチ（人の手も入っている）。腕が絵の右端で切れているので、そこが丸に入らない範囲で拡大
+#   shadow_sit      … おすわりの横顔。頭が丸の右上、斜線は首から胸を通る
+SHADOWS = {
+    "shadow_highfive": (os.path.join(HERE, "illust", "bailey_shadow_highfive.png"), (460, 250), 370),
+    "shadow_sit": (os.path.join(HERE, "illust", "bailey_shadow_sit.png"), (250, 560), 440),
+}
+SHADOW_PAD = 700
+
+
+def shadow_mask(path):
+    """白地に黒の影の絵 → 犬の形のマスク。端で切れている所は外へのばす（丸で切ったときに直線が出ないように）。"""
+    a = cv2.imread(path).astype(int)
+    mx, mn = a.max(2), a.min(2)
+    m = ((mx < 110) & ((mx - mn) < 40)).astype(np.uint8) * 255      # 黒い所（画面の青い矢印は除く）
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    m = np.where(lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA]), 255, 0).astype(np.uint8)
+    m = cv2.copyMakeBorder(m, SHADOW_PAD, SHADOW_PAD, SHADOW_PAD, SHADOW_PAD, cv2.BORDER_REPLICATE)
+    b = (cv2.GaussianBlur(m.astype(float) / 255, (0, 0), 2.5) > 0.5).astype(np.uint8) * 255   # 細い毛先をならす
+    b = cv2.morphologyEx(b, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(b)
+    b = np.where(lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA]), 255, 0).astype(np.uint8)
+    ff = b.copy()
+    cv2.floodFill(ff, None, (0, 0), 128)
+    b[ff == 0] = 255
+    return b
+
 
 def silhouette_poly(art="front"):
     """ベイリーの影（mm、丸の中心が (0, CY)）。front: イラストの正面、profile: ハイタッチの写真の横顔。"""
+    if art in SHADOWS:
+        path, (cx, cy), r_px = SHADOWS[art]
+        m = shadow_mask(path)
+        cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        c = max(cs, key=cv2.contourArea)[:, 0, :].astype(float) - SHADOW_PAD
+        k = R_IN / r_px
+        g = Polygon(np.column_stack([(c[:, 0] - cx) * k, (cy - c[:, 1]) * k + CY])).buffer(0)
+        return g.simplify(0.05)
     if art == "profile":
         m = cv2.imread(PROFILE, 0)
         cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
@@ -146,11 +182,22 @@ def layout(art="front"):
     return plate.difference(holes), black, red, dog, text, holes
 
 
+def clean(g, min_hole=0.05, min_area=0.2):
+    """ごく小さな穴やかけら（影と丸のふちがほとんど接する所にできる）を取り除いて、閉じた立体にできる形にする。"""
+    out = []
+    for p in getattr(g, "geoms", [g]):
+        if p.is_empty or p.area < min_area:
+            continue
+        holes = [r for r in p.interiors if Polygon(r).area >= min_hole]
+        out.append(Polygon(p.exterior, holes).buffer(0))
+    return shapely.union_all(out)
+
+
 def build(art="front"):
     base2d, black2d, red2d, dog, text, holes = layout(art)
     base = extrude(base2d, T_BASE, 0)
-    black = extrude(black2d.difference(holes), T_BLACK, T_BASE)
-    red = extrude(red2d.difference(holes), T_RED, T_BASE + T_BLACK)
+    black = extrude(clean(black2d.difference(holes)), T_BLACK, T_BASE)
+    red = extrude(clean(red2d.difference(holes)), T_RED, T_BASE + T_BLACK)
     return base, black, red
 
 
@@ -184,7 +231,8 @@ def preview_png(path, art="front"):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for art, name in (("front", "monster_sign"), ("profile", "monster_sign_profile")):
+    for art, name in (("front", "monster_sign"), ("profile", "monster_sign_profile"),
+                      ("shadow_highfive", "monster_sign_highfive"), ("shadow_sit", "monster_sign_sit")):
         base, black, red = build(art)
         write_3mf(os.path.join(OUT, f"{name}.3mf"),
                   [(name, (90, 90), [("sign_white", base, WHITE_FIL), ("art_black", black, BLACK_FIL),
