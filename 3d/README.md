@@ -108,8 +108,8 @@ python3 3d/preview.py       # out/preview.png を描く
 
 | ファイル | 絵 |
 |---|---|
-| `monster_sign_profile.3mf` | 横顔の影。写真 `photos/bailey_highfive.jpg`（右向き・両耳が立って前足を上げてハイタッチ）から切り抜き。人の手は入れない。頭が丸の右上、斜線は首の後ろを通り、上げた前足は丸の外へ |
-| `monster_sign.3mf` | 正面の影。イラスト `illust/bailey_tongue_illust.png` の透明でない所の輪郭。丸の下から顔をのぞかせる置き方 |
+| `monster_sign_profile.3mf` | （候補）横顔の影。写真 `photos/bailey_highfive.jpg`（右向き・両耳が立って前足を上げてハイタッチ）から切り抜き。人の手は入れない。頭が丸の右上、斜線は首の後ろを通り、上げた前足は丸の外へ |
+| `monster_sign.3mf` | **採用**。イラスト `illust/bailey_tongue_illust.png`（正面・舌ぺろ）をまるごと黒く塗りつぶした影。耳の先から下の端まで全部が丸の内側に収まる大きさで、丸のまん中に |
 
 影の切り抜きは `python3 3d/bailey_silhouette.py`（`photos/bailey_highfive_silhouette.png` など。前の版のタンポポの写真の横顔も作る）。
 白い下地が一番低く、黒と赤が浮き出る。色は高さで分けて色替え2回だけ: 白の板（0〜3.2）→ 黒の影・文字・赤の土台（〜4.2、白より1.0mm高い）→ 赤のふち・丸・斜線（〜5.0、白より1.8mm高い）。
