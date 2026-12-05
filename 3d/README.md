@@ -104,8 +104,13 @@ python3 3d/preview.py       # out/preview.png を描く
 
 ## 「Monster bitte nicht füttern」看板
 
-`python3 3d/make_monster_sign.py` → `out/monster_sign.3mf`（`preview_monster_sign.png` 正面 / `preview_monster_sign_3d.png` 正面＋斜め）。「恐竜にえさをやらないで」サインのボーダーコリー版。150×178×5.0mm、上下のまん中にネジ穴φ4.2。
-絵はイラスト `illust/bailey_tongue_illust.png`（正面・舌ぺろ）の影。イラストの透明でない所の輪郭をそのまま使い、毛先だけ少しなめらかに。丸の下から顔をのぞかせる置き方で、両耳が斜線にかからない。
-（前の版の横顔シルエットは `python3 3d/bailey_silhouette.py` → `photos/bailey_dandelion_silhouette.png`）
+`python3 3d/make_monster_sign.py` で2種類できる（見比べ: `out/preview_monster_sign_compare.png`）。「恐竜にえさをやらないで」サインのボーダーコリー版。150×178×5.0mm、上下のまん中にネジ穴φ4.2。
+
+| ファイル | 絵 |
+|---|---|
+| `monster_sign_profile.3mf` | 横顔の影。写真 `photos/bailey_highfive.jpg`（右向き・両耳が立って前足を上げてハイタッチ）から切り抜き。人の手は入れない。頭が丸の右上、斜線は首の後ろを通り、上げた前足は丸の外へ |
+| `monster_sign.3mf` | 正面の影。イラスト `illust/bailey_tongue_illust.png` の透明でない所の輪郭。丸の下から顔をのぞかせる置き方 |
+
+影の切り抜きは `python3 3d/bailey_silhouette.py`（`photos/bailey_highfive_silhouette.png` など。前の版のタンポポの写真の横顔も作る）。
 白い下地が一番低く、黒と赤が浮き出る。色は高さで分けて色替え2回だけ: 白の板（0〜3.2）→ 黒の影・文字・赤の土台（〜4.2、白より1.0mm高い）→ 赤のふち・丸・斜線（〜5.0、白より1.8mm高い）。
 sign_white=1(白), art_black=2(黒), frame_red=3(赤)。0.2mm Standard、絵の面を上、サポートなし、プライムタワーはオフ（板がプレートいっぱい）。

@@ -30,7 +30,8 @@ from make_bailey import BOLD, extrude  # noqa: E402
 from make_pencase import write_3mf  # noqa: E402
 
 OUT = os.path.join(HERE, "out")
-ILLUST = os.path.join(HERE, "illust", "bailey_tongue_illust.png")   # 背景が透明なイラスト
+ILLUST = os.path.join(HERE, "illust", "bailey_tongue_illust.png")   # 背景が透明なイラスト（正面）
+PROFILE = os.path.join(HERE, "photos", "bailey_highfive_silhouette.png")   # 横顔の写真の影（bailey_silhouette.py で作る）
 WHITE_FIL, BLACK_FIL, RED_FIL = 1, 2, 3
 
 W, H, CORNER = 150.0, 178.0, 8.0
@@ -68,8 +69,22 @@ def silhouette_mask():
     return b
 
 
-def silhouette_poly():
-    """ベイリーの影（mm、耳の先を EAR_TOP に、左右は DOG_DX だけ右へ）。丸の下の端で切れる。"""
+# 横顔の影の置き方: 影の画像（写真の半分の大きさ）のどこを丸の中心にし、何画素を丸の内側の半径にするか。
+# 頭が丸の右上に来て、斜線は首の後ろを通る。両耳・鼻先は丸の内側に収まり、上げた前足は丸から外へ出る。
+PROFILE_CENTER = (201.6, 529.2)
+PROFILE_R_PX = 378.0
+
+
+def silhouette_poly(art="front"):
+    """ベイリーの影（mm、丸の中心が (0, CY)）。front: イラストの正面、profile: ハイタッチの写真の横顔。"""
+    if art == "profile":
+        m = cv2.imread(PROFILE, 0)
+        cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        c = max(cs, key=cv2.contourArea)[:, 0, :].astype(float)
+        k = R_IN / PROFILE_R_PX
+        cx, cy = PROFILE_CENTER
+        g = Polygon(np.column_stack([(c[:, 0] - cx) * k, (cy - c[:, 1]) * k + CY])).buffer(0)
+        return g.simplify(0.05)
     m = silhouette_mask()
     cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     c = max(cs, key=cv2.contourArea)[:, 0, :].astype(float)
@@ -112,7 +127,7 @@ def slash(width, r_clip):
     return s.intersection(Point(0, CY).buffer(r_clip, quad_segs=64))
 
 
-def layout():
+def layout(art="front"):
     plate = rounded_rect(W, H, CORNER)
     holes = shapely.union_all([Point(0, HOLE_Y).buffer(HOLE_R, quad_segs=32),
                                Point(0, -HOLE_Y).buffer(HOLE_R, quad_segs=32)])
@@ -120,7 +135,7 @@ def layout():
     ring = Point(0, CY).buffer(R_OUT, quad_segs=64).difference(Point(0, CY).buffer(R_IN, quad_segs=64))
     sl = slash(SLASH_W, R_IN + 0.5)
     red = shapely.union_all([border, ring, sl])
-    dog = silhouette_poly().intersection(Point(0, CY).buffer(R_IN + INSET, quad_segs=64))
+    dog = silhouette_poly(art).intersection(Point(0, CY).buffer(R_IN + INSET, quad_segs=64))
     text = text_block()
     pedestal = shapely.union_all([
         plate.buffer(-INSET).difference(rounded_rect(W - 2 * BORDER + 2 * INSET, H - 2 * BORDER + 2 * INSET,
@@ -132,17 +147,17 @@ def layout():
     return plate.difference(holes), black, red, dog, text, holes
 
 
-def build():
-    base2d, black2d, red2d, dog, text, holes = layout()
+def build(art="front"):
+    base2d, black2d, red2d, dog, text, holes = layout(art)
     base = extrude(base2d, T_BASE, 0)
     black = extrude(black2d.difference(holes), T_BLACK, T_BASE)
     red = extrude(red2d.difference(holes), T_RED, T_BASE + T_BLACK)
     return base, black, red
 
 
-def preview_png(path):
+def preview_png(path, art="front"):
     """上から見た色の見え方（赤が一番上、その下に黒、白）。"""
-    base2d, black2d, red2d, *_ = layout()
+    base2d, black2d, red2d, *_ = layout(art)
     s = 6.0
     w, h = int(W * s) + 40, int(H * s) + 40
     img = np.full((h, w, 3), 236, np.uint8)
@@ -170,16 +185,16 @@ def preview_png(path):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    base, black, red = build()
-    write_3mf(os.path.join(OUT, "monster_sign.3mf"),
-              [("monster_sign", (90, 90), [("sign_white", base, WHITE_FIL), ("art_black", black, BLACK_FIL),
-                                           ("frame_red", red, RED_FIL)])])
-    preview_png(os.path.join(OUT, "preview_monster_sign.png"))
-    for n, m in (("white", base), ("black", black), ("red", red)):
-        print(f"{n}: {m.extents.round(2)} watertight={m.is_watertight} vol={m.volume / 1000:.1f}cm3")
-    _, _, _, dog, text, _ = layout()
-    print("text bounds", np.round(text.bounds, 1), "dog bounds", np.round(dog.bounds, 1))
-    return base, black, red
+    for art, name in (("front", "monster_sign"), ("profile", "monster_sign_profile")):
+        base, black, red = build(art)
+        write_3mf(os.path.join(OUT, f"{name}.3mf"),
+                  [(name, (90, 90), [("sign_white", base, WHITE_FIL), ("art_black", black, BLACK_FIL),
+                                     ("frame_red", red, RED_FIL)])])
+        preview_png(os.path.join(OUT, f"preview_{name}.png"), art)
+        for n, m in (("white", base), ("black", black), ("red", red)):
+            print(f"{name} {n}: {m.extents.round(2)} watertight={m.is_watertight} vol={m.volume / 1000:.1f}cm3")
+        _, _, _, dog, text, _ = layout(art)
+        print(f"{name} dog bounds", np.round(dog.bounds, 1))
 
 
 if __name__ == "__main__":
