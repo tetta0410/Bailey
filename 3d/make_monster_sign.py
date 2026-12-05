@@ -1,7 +1,7 @@
 """「Monster bitte nicht füttern」看板 — 「恐竜にえさをやらないで」サインのボーダーコリー版。Bambu Lab A1 mini。
 
 絵はベイリーのイラスト（illust/bailey_tongue_illust.png、正面・舌ぺろ）の影（シルエット）。
-イラストは背景が透明なので、その輪郭をそのまま使い、毛先のギザギザだけ少しなめらかにする。イラストまるごとを黒く塗りつぶし、丸のまん中に置く。
+イラストは背景が透明なので、その輪郭をそのまま使い、毛先のギザギザだけ少しなめらかにする。イラストを黒く塗りつぶし、左右まん中・耳の先を丸の上に合わせて大きく置く（体の下は丸で切れる）。
 
 大きさ 150×178mm（A1 mini に収まる縦長）。上下のまん中にネジ穴（φ4.2）。
 白い下地が一番低く、黒と赤が浮き出ている。色は高さで分けているので、色替えは2回だけ:
@@ -50,7 +50,8 @@ LINE_PITCH = 15.0
 TEXT_TOP = CY - R_OUT - 3.0     # 文字の1行目の上
 
 # 影の置き方（イラストの画素 → mm）
-SIL_SCALE = 0.053               # mm / 画素。イラストまるごと（耳の先から下の端まで）が丸の内側に収まる大きさ
+SIL_SCALE = 0.09                # mm / 画素
+EAR_TOP = 29.5                  # 耳の先の高さ（丸の中心から）。耳の先が丸の内側に収まり、体の下は丸で切れる
 
 
 def silhouette_mask():
@@ -88,7 +89,7 @@ def silhouette_poly(art="front"):
     c = max(cs, key=cv2.contourArea)[:, 0, :].astype(float)
     g = Polygon(np.column_stack([c[:, 0], -c[:, 1]]) * SIL_SCALE).buffer(0).simplify(0.05)   # 上を +y に
     x0, y0, x1, y1 = g.bounds
-    return affinity.translate(g, -(x0 + x1) / 2, CY - (y0 + y1) / 2)          # 丸のまん中に
+    return affinity.translate(g, -(x0 + x1) / 2, CY + EAR_TOP - y1)            # 左右はまん中、耳の先を EAR_TOP に
 
 
 def text_line(s, size):
