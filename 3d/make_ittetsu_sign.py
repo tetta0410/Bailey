@@ -6,7 +6,8 @@
 一鉄の絵はほぼ正方形なので、ベイリーの縦長の絵よりも左の場所を広くとって大きく置く。
 
 色: sign_white=1(白), sign_black=2(黒)。0.08mm Extra Fine、絵の面を上、サポートなし、プライムタワーはオフ。
-出力: 3d/out/ittetsu_sign.3mf / preview_ittetsu_sign.png
+出力: 3d/out/ittetsu_welcome_sign.3mf（用意してもらった線画の絵・文字入り。採用）/ ittetsu_sign.3mf（写真から切り抜いた版）
+      と preview_*.png
 切り抜きの作り直し: python3 3d/ittetsu/ittetsu_cutout.py
 """
 import os
@@ -42,15 +43,26 @@ def layout(px):
     return c, holes
 
 
+def layout_welcome(px):
+    """用意してもらった絵（黒地に白の線画、文字も入った正方形）を、黒い縁の内側いっぱいに置く。"""
+    W = H = bs.SIGN
+    c = bs.Canvas(W, H, px)
+    c.illust("ittetsu_welcome", (bs.FRAME, bs.FRAME, W - bs.FRAME, H - bs.FRAME))
+    holes = bs.corner_holes(W, H)
+    c.finish(holes)
+    return c, holes
+
+
 def main(build_meshes=True):
     os.makedirs(bs.OUT, exist_ok=True)
-    bs.appearance(layout).save(os.path.join(bs.OUT, "preview_ittetsu_sign.png"))
-    if not build_meshes:
-        return
-    parts = bs.build(layout)
-    write_3mf(os.path.join(bs.OUT, "ittetsu_sign.3mf"), [("ittetsu_sign", (90, 90), parts)])
-    for n, m, _ in parts:
-        print(f"{n:11s} {m.extents.round(1)} faces={len(m.faces)} watertight={m.is_watertight}")
+    for name, lay in (("ittetsu_welcome_sign", layout_welcome), ("ittetsu_sign", layout)):
+        bs.appearance(lay).save(os.path.join(bs.OUT, f"preview_{name}.png"))
+        if not build_meshes:
+            continue
+        parts = bs.build(lay)
+        write_3mf(os.path.join(bs.OUT, f"{name}.3mf"), [(name, (90, 90), parts)])
+        for n, m, _ in parts:
+            print(f"{name} {n:11s} {m.extents.round(1)} faces={len(m.faces)} watertight={m.is_watertight}")
 
 
 if __name__ == "__main__":

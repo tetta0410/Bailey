@@ -119,6 +119,10 @@ sign_white=1(白), art_black=2(黒), frame_red=3(赤)。0.2mm Standard、絵の�
 
 ## 一鉄の看板「Welcome to Ittetsu's House」
 
+**採用: `out/ittetsu_welcome_sign.3mf`**（`preview_ittetsu_welcome_sign.png`）… 用意してもらった絵 `illust/ittetsu_welcome_illust.png`（黒地に白の線画、一鉄ともう1匹・文字と肉球入り）を、黒い縁の内側いっぱい（173mm角）にそのまま置いた版。ベイリーの看板と同じ 179×179×4mm・四隅の穴・白の厚みで濃淡。
+
+以下は写真から切り抜いた前の版（`out/ittetsu_sign.3mf`）:
+
 `python3 3d/make_ittetsu_sign.py`（`--preview` で見え方だけ）→ `out/ittetsu_sign.3mf`（`preview_ittetsu_sign.png`）。ベイリーの看板 A と同じ作り: 179×179×4mm、黒い縁、四隅にワイヤー用のφ3mmの穴、黒の上に白を重ねる厚みで濃淡（色替え1回）。
 絵は写真 `ittetsu/ittetsu_ball.jpg`（頭にボール）から一鉄の頭とボールを切り抜いた白黒（`python3 3d/ittetsu/ittetsu_cutout.py` → `illust/ittetsu_ball_cutout.png`）。部屋・人の上着・クッション・着ている服は入れない。右の耳の先は写真の端で切れているのでまっすぐ。
 文字は WELCOME / to / Ittetsu’s / HOUSE（ベイリーの看板と同じ書体と並び）。
