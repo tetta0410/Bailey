@@ -27,6 +27,7 @@ FILES = {
     "tongue": "bailey_tongue_illust.png",
     "sleep": "bailey_sleep_illust.png",
     "paw": "bailey_paw_illust.jpg",
+    "ittetsu": "ittetsu_ball_cutout.png",    # 一鉄の写真から切り抜いた白黒の絵（ittetsu/ittetsu_cutout.py）
 }
 
 

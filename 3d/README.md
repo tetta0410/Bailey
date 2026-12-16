@@ -116,3 +116,10 @@ python3 3d/preview.py       # out/preview.png を描く
 影の切り抜きは `python3 3d/bailey_silhouette.py`（`photos/bailey_highfive_silhouette.png` など。前の版のタンポポの写真の横顔も作る）。
 白い下地が一番低く、黒と赤が浮き出る。色は高さで分けて色替え2回だけ: 白の板（0〜3.2）→ 黒の影・文字・赤の土台（〜4.2、白より1.0mm高い）→ 赤のふち・丸・斜線（〜5.0、白より1.8mm高い）。
 sign_white=1(白), art_black=2(黒), frame_red=3(赤)。0.2mm Standard、絵の面を上、サポートなし、プライムタワーはオフ（板がプレートいっぱい）。
+
+## 一鉄の看板「Welcome to Ittetsu's House」
+
+`python3 3d/make_ittetsu_sign.py`（`--preview` で見え方だけ）→ `out/ittetsu_sign.3mf`（`preview_ittetsu_sign.png`）。ベイリーの看板 A と同じ作り: 179×179×4mm、黒い縁、四隅にワイヤー用のφ3mmの穴、黒の上に白を重ねる厚みで濃淡（色替え1回）。
+絵は写真 `ittetsu/ittetsu_ball.jpg`（頭にボール）から一鉄の頭とボールを切り抜いた白黒（`python3 3d/ittetsu/ittetsu_cutout.py` → `illust/ittetsu_ball_cutout.png`）。部屋・人の上着・クッション・着ている服は入れない。右の耳の先は写真の端で切れているのでまっすぐ。
+文字は WELCOME / to / Ittetsu’s / HOUSE（ベイリーの看板と同じ書体と並び）。
+sign_white=1(白), sign_black=2(黒)。0.08mm Extra Fine、絵の面を上、サポートなし、プライムタワーはオフ（板がプレートいっぱい）。
