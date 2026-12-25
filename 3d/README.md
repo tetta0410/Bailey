@@ -127,3 +127,11 @@ sign_white=1(白), art_black=2(黒), frame_red=3(赤)。0.2mm Standard、絵の�
 絵は写真 `ittetsu/ittetsu_ball.jpg`（頭にボール）から一鉄の頭とボールを切り抜いた白黒（`python3 3d/ittetsu/ittetsu_cutout.py` → `illust/ittetsu_ball_cutout.png`）。部屋・人の上着・クッション・着ている服は入れない。右の耳の先は写真の端で切れているのでまっすぐ。
 文字は WELCOME / to / Ittetsu’s / HOUSE（ベイリーの看板と同じ書体と並び）。
 sign_white=1(白), sign_black=2(黒)。0.08mm Extra Fine、絵の面を上、サポートなし、プライムタワーはオフ（板がプレートいっぱい）。
+
+## お客様駐車場の看板「CUSTOMER PARKING」
+
+`python3 3d/make_parking_sign.py` → `out/parking_sign.3mf`（`preview_parking_sign.png` 上から / `preview_parking_sign_3d.png` 斜めと拡大）。179×179×5.0mm（A1 mini のプレートいっぱい）、四隅にワイヤー用のφ3mmの穴。
+絵は ChatGPT で作ってもらった `illust/customer_parking_green_window.png`（赤い車をベイリーが運転、窓の中は濃い緑）。画素ごとに 濃い緑・白・黒・赤 の一番近い色に分けて、色ごとに高さを変えた凹凸にする:
+緑の下地（0〜3.0）→ 黒（〜3.6）→ 赤（〜4.2）→ 白（〜5.0、文字が一番浮き出る）。色は高さで分けて色替え3回だけ。上の色の下には下の色の土台（0.4mm 内側）。
+（窓を白にした比較用の絵 `illust/customer_parking_white_window.png` は、ベイリーの白が窓に溶けるので不採用）
+base_green=4(緑), art_black=2(黒), art_red=3(赤), art_white=1(白)。0.2mm Standard、絵の面を上、サポートなし、プライムタワーはオフ。
