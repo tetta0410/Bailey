@@ -135,3 +135,10 @@ sign_white=1(白), sign_black=2(黒)。0.08mm Extra Fine、絵の面を上、サ
 緑の下地（0〜3.0）→ 黒（〜3.6）→ 赤（〜4.2）→ 白（〜5.0、文字が一番浮き出る）。色は高さで分けて色替え3回だけ。上の色の下には下の色の土台（0.4mm 内側）。
 （窓を白にした比較用の絵 `illust/customer_parking_white_window.png` は、ベイリーの白が窓に溶けるので不採用）
 base_green=4(緑), art_black=2(黒), art_red=3(赤), art_white=1(白)。0.2mm Standard、絵の面を上、サポートなし、プライムタワーはオフ。
+
+## 門扉の看板「PLEASE KEEP GATE CLOSED」
+
+`python3 3d/make_gate_sign.py` → `out/gate_sign.3mf`（`preview_gate_sign.png` 上から / `preview_gate_sign_3d.png` 斜めと拡大）。179×68.9×4.2mm（A1 mini で刷れる最大の幅、縦横比は絵のまま）。
+絵は用意してもらった `illust/gate_closed_sign.png`（黒地に赤い肉球・文字・ふち）。黒の下地（0〜3.0）の上に赤が 1.2mm 浮き出る。色替え1回。
+四隅の赤い四角の中に、結束バンドやワイヤー用の細長い穴（6.5×2.4mm）。赤い四角は穴のふち（1mm）として残る。
+board_black=2(黒), art_red=3(赤)。0.2mm Standard、絵の面を上、サポートなし。
