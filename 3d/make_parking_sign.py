@@ -12,7 +12,9 @@
 
 色: base_green=4(緑), art_black=2(黒), art_red=3(赤), art_white=1(白)。
 0.2mm Standard、絵の面を上、サポートなし、プライムタワーはオフ（板がプレートいっぱい）。
-出力: 3d/out/parking_sign.3mf / preview_parking_sign.png
+赤を使わない3色の版も作る（parking_sign_3color.3mf）: 赤だった車の体・ミラー・舌は白、車のほっぺ（赤に囲まれた白い丸）は緑。
+  緑 0〜3.0 → 黒 〜3.8 → 白 〜5.0。色替え2回。
+出力: 3d/out/parking_sign.3mf / parking_sign_3color.3mf / preview_parking_sign.png / preview_parking_sign_3color.png
 """
 import os
 import sys
@@ -124,10 +126,30 @@ def holes():
     return shapely.union_all([Point(x, y).buffer(HOLE_R, quad_segs=24) for x, y in pts])
 
 
-def layers():
-    """各色の形（mm）: 上の色の土台を含めた、その高さで刷る範囲。"""
+def cheeks(W, R):
+    """白のかたまりのうち、まわりがほとんど赤だけのもの（車のほっぺの白い丸）。"""
+    n, cc, st, _ = cv2.connectedComponentsWithStats(W.astype(np.uint8), connectivity=8)
+    k = np.ones((7, 7), np.uint8)
+    out = np.zeros(W.shape, bool)
+    for i in range(1, n):
+        x, y, w, h, a = st[i]
+        sl = (slice(max(y - 6, 0), y + h + 6), slice(max(x - 6, 0), x + w + 6))
+        m = cc[sl] == i
+        ring = cv2.dilate(m.astype(np.uint8), k).astype(bool) & ~m
+        if ring.any() and R[sl][ring].mean() > 0.9:
+            out[sl] |= m
+    return out
+
+
+def layers(variant="4color"):
+    """各色の形（mm）: 上の色の土台を含めた、その高さで刷る範囲。
+    variant="3color": 赤を使わない版。赤だった所（車の体・ミラー・舌）は白に、
+    赤に囲まれていた白（車のほっぺ）は緑（下地まで凹んだ丸）にする。"""
     masks, px = color_masks()
     W, R, K = masks["white"], masks["red"], masks["black"]
+    if variant == "3color":
+        W = (W & ~cheeks(W, R)) | R
+        R = np.zeros_like(R)
     red_layer = R | support(W, px)
     black_layer = K | support(R, px) | support(W, px)
     plate = box(CORNER, CORNER, SIZE - CORNER, SIZE - CORNER).buffer(CORNER, quad_segs=16)
@@ -147,6 +169,17 @@ def build():
     red = extrude(L["red"], T_RED, z2)
     white = extrude(L["white"], T_WHITE, z3)
     return base, black, red, white, L
+
+
+T3_BLACK, T3_WHITE = 0.8, 1.2       # 3色の版: 黒 3.0〜3.8、白 3.8〜5.0（白は下地より 2.0mm 高い。4色の版と同じ）
+
+
+def build_3color():
+    L = layers("3color")
+    base = extrude(L["plate"], Z_BASE, 0)
+    black = extrude(L["black"], T3_BLACK, Z_BASE)
+    white = extrude(L["white"], T3_WHITE, Z_BASE + T3_BLACK)
+    return base, black, white, L
 
 
 def preview(L, path, s=6.0):
@@ -179,6 +212,14 @@ def main():
     preview(L, os.path.join(OUT, "preview_parking_sign.png"))
     for nme, m in (("green", base), ("black", black), ("red", red), ("white", white)):
         print(f"{nme:5s} {m.extents.round(2)} watertight={m.is_watertight} vol={m.volume / 1000:.1f}cm3 faces={len(m.faces)}")
+    # 赤を使わない3色の版
+    base3, black3, white3, L3 = build_3color()
+    write_3mf(os.path.join(OUT, "parking_sign_3color.3mf"),
+              [("parking_sign_3color", (90, 90), [("base_green", base3, GREEN_FIL), ("art_black", black3, BLACK_FIL),
+                                                  ("art_white", white3, WHITE_FIL)])])
+    preview(L3, os.path.join(OUT, "preview_parking_sign_3color.png"))
+    for nme, m in (("green", base3), ("black", black3), ("white", white3)):
+        print(f"3color {nme:5s} {m.extents.round(2)} watertight={m.is_watertight} vol={m.volume / 1000:.1f}cm3")
     return base, black, red, white
 
 

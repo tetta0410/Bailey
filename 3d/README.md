@@ -136,6 +136,8 @@ sign_white=1(白), sign_black=2(黒)。0.08mm Extra Fine、絵の面を上、サ
 （窓を白にした比較用の絵 `illust/customer_parking_white_window.png` は、ベイリーの白が窓に溶けるので不採用）
 base_green=4(緑), art_black=2(黒), art_red=3(赤), art_white=1(白)。0.2mm Standard、絵の面を上、サポートなし、プライムタワーはオフ。
 
+**赤を使わない3色の版: `out/parking_sign_3color.3mf`**（`preview_parking_sign_3color_3d.png`）… 赤の印刷がうまくいかないときの版。赤だった車の体・ミラー・舌は白、車のほっぺ（赤に囲まれた白い丸）は緑（下地まで凹んだ丸）。緑（0〜3.0）→ 黒（〜3.8）→ 白（〜5.0）で色替え2回。base_green=4, art_black=2, art_white=1。
+
 ## 門扉の看板「PLEASE KEEP GATE CLOSED」
 
 `python3 3d/make_gate_sign.py` → `out/gate_sign.3mf`（`preview_gate_sign.png` 上から / `preview_gate_sign_3d.png` 斜めと拡大）。179×68.9×4.2mm（A1 mini で刷れる最大の幅、縦横比は絵のまま）。
